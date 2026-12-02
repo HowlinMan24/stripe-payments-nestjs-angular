@@ -1,0 +1,46 @@
+<main>
+  <h1>Merch store</h1>
+  <p class="note">Sample project, Stripe test mode. Pay with card 4242 4242 4242 4242, any future date, any CVC.</p>
+
+  @switch (step()) {
+    @case ('cart') {
+      <section>
+        @for (p of products(); track p.sku) {
+          <div class="row">
+            <span>{{ p.name }}</span>
+            <span>{{ money(p.unitAmount) }}</span>
+            <input type="number" min="0" max="20" [value]="qty()[p.sku] ?? 0" (input)="setQty(p.sku, $any($event.target).value)" />
+          </div>
+        }
+        <div class="row total">
+          <span>Total</span><span>{{ money(total()) }}</span><span></span>
+        </div>
+        <button (click)="startPayment()" [disabled]="busy() || total() === 0">Checkout</button>
+      </section>
+    }
+    @case ('pay') {
+      <section>
+        <p>Total: {{ money(total()) }}</p>
+        <div #paymentElement class="payment"></div>
+        <button (click)="confirm()" [disabled]="busy()">{{ busy() ? 'Processing...' : 'Pay now' }}</button>
+      </section>
+    }
+    @case ('result') {
+      <section>
+        @if (order(); as o) {
+          <p>Order <code>{{ o.id }}</code>: <strong>{{ o.status }}</strong> ({{ money(o.amount) }})</p>
+          @if (o.status === 'awaiting_payment') {
+            <p>Waiting for Stripe to confirm the payment...</p>
+          }
+        } @else {
+          <p>Checking your order...</p>
+        }
+        <a href="/">Back to the store</a>
+      </section>
+    }
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+</main>
